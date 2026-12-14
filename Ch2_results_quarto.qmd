@@ -399,7 +399,9 @@ The elevation gradient in this study consisted of three study sites; located in 
 
 The low site falls within the northern Drakensberg Highland Grassland vegetation type [@mucina2006], characterised by taller, C~4~ grasses, and the presence of some trees such as *Protea* species, *Leucosidea sericea* Eckl. & Zeyh. and *Buddleja* species. The mid site falls within the uKahlamba Basalt grassland vegetation type [@mucina2006], which includes a mixture of C~3~ and C~4~ grass genera [@dedeusvidal2021], and a very high diversity of forbs. The high site is in the Lesotho Highland Basalt grassland vegetation type [@mucina2006], where the grass layer is dominated by C~3~ species, and short and large tussock-forming grasses co-occur.
 
-```{r climate-stats}
+```{r}
+#| label: tbl-sites-climate
+#| tbl-cap: Temperature and rainfall statistics for the low, mid and high sites. Statistics were calculated from measurements taken between 01/01/2023 and 31/12/2025, by three automatic weather stations nearest to the low, mid and high sites. The weather station at 2000 m a.s.l. (Witsieshoek Station, https://doi.org/10.15493/ARU.17678287) is 35 km from the low site, the weather station at 2500 m a.s.l. (Sentinel Car Park station, https://doi.org/10.15493/ARU.44042026) is at the mid site, and the weather station at 3000 m a.s.l. (Alpine Base Station, https://doi.org/10.15493/ARU.35804783) is 56 km from the high site. Weather stations are managed by the African Mountain Research Foundation and the University of the Free State (https://africanmountainresearch.com/the-solutions/our-data/).
 #| warning: false
 #| message: false
 #| echo: false
@@ -444,20 +446,46 @@ frost_days <- wd |>
   group_by(stationID) |> 
   summarise(mean_frost_days = mean(frost_days))
 
+#mean annual rainfall
+mean_rain <- wd |> 
+  mutate(year = year(Date)) |> 
+  filter(!year == 2026) |> 
+  group_by(stationID, year) |> 
+  summarise(sum_year = sum(Rain_total, na.rm = T)) |> 
+  group_by(stationID) |> 
+  summarise(mean_ann_rain = mean(sum_year))
+  
+
 
 clim_table <- mean_summer_t |> 
   left_join(mean_winter_t, by = "stationID") |> 
   left_join(frost_days, by = "stationID") |> 
-  mutate(across(where(is.numeric), ~ round(.x, digits = 0))) |> 
+  left_join(mean_rain, by = "stationID") |> 
+  mutate(across(where(is.numeric), ~ round(.x, digits = 0)), 
+         stationID = factor(stationID, levels = c("Low", "Mid", "High"))) |> 
+  pivot_longer(
+    cols = -stationID,
+    names_to = "Metric",
+    values_to = "Value"
+  ) |>
+  # Rename the metrics so they become your row labels
+  mutate(Metric = recode(Metric,
+    "mean_summer_temp" = "Mean summer temperature (°C)",
+    "mean_winter_temp" = "Mean winter temperature (°C)",
+    "mean_frost_days"  = "Mean annual frost days",
+    "mean_ann_rain"    = "Mean annual rainfall (mm)" # update to match your exact column name
+  )) |> 
+  # Spread the sites into column headers (ordered by the factor levels above)
+  pivot_wider(
+    names_from = stationID,
+    values_from = Value,
+    names_sort = TRUE) |> 
   flextable() |> 
-  set_header_labels(stationID = "Site", 
-                    mean_summer_temp = "Mean summer temperature", 
-                    mean_winter_temp = "Mean winter temperature", 
-                    mean_frost_days = "Mean annual frost days" 
-                    ) |> 
+  set_header_labels(Metric = "") |> 
+  colformat_double(big.mark = "", digits = 0) |> 
+  theme_vanilla() |>
   align(align = "center", part = "all") |>
   fontsize(size = 12, part = "all") |> 
-  theme_vanilla() |> 
   bold(part = "header") |> 
   autofit() |> 
   fit_to_width(max_width = 6.5)
