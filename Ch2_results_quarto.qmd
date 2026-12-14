@@ -626,9 +626,7 @@ $$
 
 Where $RaoQ_{observed}$ is the observed RaoQ in a cell; $\mu{RaoQ_{null}}$ is the mean of RaoQ from 999 null models of the cell, and $\sigma{RaoQ_{null}}$ is the standard deviation of RaoQ from 999 null models of the cell. If SES \> 0, functional diversity is higher than expected under null assembly, and it is interpreted as a signal of limiting similarity. If SES \< 0, functional diversity is lower than expected under null assembly, and it is interpreted as a signal of habitat filtering. SES was calculated for all four plant traits (height, LA, SLA and LDMC), using the regional site shuffle model, the local site shuffle model and the local species shuffle model to investigate the effect of elevation and micro-environmental conditions on community assembly.
 
-To determine whether community assembly patterns varied with elevation, linear mixed-effect models were used with the SES of each trait from the regional site shuffle model and local species shuffle model as response variables, and elevation as a predictor. To determine whether micro-environmental variables were related to fine-scale variation in community assembly, separate linear mixed-effect models were fitted for each trait and each site. The SES of each trait from the local site shuffle model and the local species shuffle model were the response variables, and the following micro-environmental measurements were included as predictors: soil temperature, soil moisture, rock cover, mean soil depth and the coefficient of variation (CV) of soil depth. Predictor variables were standardised to a mean of zero and a standard deviation of one prior to modelling. In all analyses, grid was included as a random effect, and a spherical correlation structure was used to account for the spatial autocorrelation between the cells of each grid. To improve the distribution of the model residuals, RaoQ was calculated using the natural log-transformed values of height, LDMC, and LA in the elevation model, and the natural log of LDMC in the micro-environmental model. Modelling was performed using the nlme package [@pinheiro2025].
-
-To investigate the direction in which traits are filtered, the community-weighted mean (CWM) traits of each cell was calculated with the FD package [@laliberté2014]. A linear mixed effect model with grid as a random effect and a spherical correlation structure was used to determine how CWM varies with elevation. All analyses were performed in R 4.5.2 [@rcoreteam2025].
+To determine whether community assembly patterns varied with elevation, linear mixed-effect models were used with the SES of each trait from the regional site shuffle model and local species shuffle model as response variables, and elevation as a predictor. To determine whether micro-environmental variables were related to fine-scale variation in community assembly, separate linear mixed-effect models were fitted for each trait and each site. The SES of each trait from the local site shuffle model and the local species shuffle model were the response variables, and the following micro-environmental measurements were included as predictors: soil temperature, soil moisture, rock cover, mean soil depth and the coefficient of variation (CV) of soil depth. Predictor variables were standardised to a mean of zero and a standard deviation of one prior to modelling. In all analyses, grid identity was included as a random effect, and a spherical correlation structure was used to account for the spatial autocorrelation between the cells of each grid. To improve the distribution of the model residuals, RaoQ was calculated using the natural log-transformed values of height, LDMC, and LA in the elevation model, and the natural log of LDMC in the micro-environmental model. To investigate the direction in which traits are filtered, the community-weighted mean (CWM) traits of each cell was calculated with the FD package [@laliberté2014]. A linear mixed effect model with grid identity as a random effect and a spherical correlation structure was used to determine how CWM varies with elevation. Modelling was performed using the nlme package [@pinheiro2025]. All analyses were performed in R 4.5.2 [@rcoreteam2025].
 
 # Results
 
@@ -721,6 +719,15 @@ letters_comb <- C5_ridges_letters |> bind_rows(C2_ridges_letters)|>
 
 l1 <- c("log_Height" = "Plant height", "SLA" = "SLA", "log_LDMC" = "LDMC", "log_LA" = "LA", "C5 entire pool" = "Regional site\nshuffle model", 
         "C2 site pool" = "Local species\nshuffle model")
+
+#create labels for each panel
+panel_labels <- expand.grid(
+  trait = c("log_Height", "SLA", "log_LDMC", "log_LA"),
+  model = c("C5 entire pool", "C2 site pool"))
+# a-h in reading order (row by row)
+panel_labels$label <- letters[1:8]
+panel_labels$label <- paste0(panel_labels$label, ")")
+
 SES_elevation_ridges <- ggplot(models_comb, aes(x = SES, y = elevation)) +
   geom_density_ridges(aes(fill = model), alpha = 0.5) +
   facet_grid(trait~model, labeller = as_labeller(l1), scale = "free_x")+
@@ -745,7 +752,14 @@ SES_elevation_ridges <- ggplot(models_comb, aes(x = SES, y = elevation)) +
   theme(legend.position = "none", axis.title = element_text(size = 14), 
         axis.text = element_text(size = 12), strip.text = element_text(size = 14), strip.text.y.right = element_text(angle = 0, hjust = 0),
         strip.background = element_blank(),
-        strip.placement = "outside", panel.grid = element_blank())
+        strip.placement = "outside", panel.grid = element_blank()) +
+  geom_text(
+  data = panel_labels,
+  aes(label = label),
+  x = -Inf, y = Inf,
+  hjust = -0.3, vjust = 1.5,
+  size = 5, fontface = "bold",
+  inherit.aes = FALSE)
   
 
 SES_elevation_ridges
