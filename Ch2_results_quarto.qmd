@@ -406,13 +406,13 @@ The low site falls within the northern Drakensberg Highland Grassland vegetation
 #| results: hide
 #import weather station data
 witsies <- read_csv("All_data/weather station data/Witsieshoek_daily_2023-2025.csv") |> 
-  mutate(stationID = "2000 m a.s.l.")
+  mutate(stationID = "Low")
 
 scarpark <- read_csv("All_data/weather station data/Sentinel_carpark_daily_2023-2025.csv") |> 
-  mutate(stationID = "2500 m a.s.l.") |> 
+  mutate(stationID = "Mid") |> 
   select(!n_obs)
 
-alpbase <- read_csv("All_data/weather station data/Alpine_base_daily_2023-2025.csv") |> mutate(stationID = "3000 m a.s.l.") |> 
+alpbase <- read_csv("All_data/weather station data/Alpine_base_daily_2023-2025.csv") |> mutate(stationID = "High") |> 
   select(!n_obs)
 
 wd <- alpbase |> 
@@ -424,7 +424,7 @@ mean_summer_t<- wd |>
   mutate(month = month(Date, label = TRUE)) |>
   filter(month %in% c("Dec", "Jan", "Feb")) |> 
   group_by(stationID) |> 
-  summarise(mean_temp = mean(AirTemp_mean, na.rm = T))
+  summarise(mean_summer_temp = mean(AirTemp_mean, na.rm = T))
 
 
 #mean winter temperatures
@@ -432,7 +432,7 @@ mean_winter_t <- wd |>
   mutate(month = month(Date, label = TRUE)) |>
   filter(month %in% c("Jun", "Jul", "Aug")) |> 
   group_by(stationID) |> 
-  summarise(mean_temp = mean(AirTemp_mean, na.rm = T))
+  summarise(mean_winter_temp = mean(AirTemp_mean, na.rm = T))
 
 #frost days
 frost_days <- wd |> 
@@ -444,6 +444,26 @@ frost_days <- wd |>
   group_by(stationID) |> 
   summarise(mean_frost_days = mean(frost_days))
 
+
+clim_table <- mean_summer_t |> 
+  left_join(mean_winter_t, by = "stationID") |> 
+  left_join(frost_days, by = "stationID") |> 
+  mutate(across(where(is.numeric), ~ round(.x, digits = 0))) |> 
+  flextable() |> 
+  set_header_labels(stationID = "Site", 
+                    mean_summer_temp = "Mean summer temperature", 
+                    mean_winter_temp = "Mean winter temperature", 
+                    mean_frost_days = "Mean annual frost days" 
+                    ) |> 
+  align(align = "center", part = "all") |>
+  fontsize(size = 12, part = "all") |> 
+  theme_vanilla() |> 
+  bold(part = "header") |> 
+  autofit() |> 
+  fit_to_width(max_width = 6.5)
+
+
+clim_table
 
 ```
 
