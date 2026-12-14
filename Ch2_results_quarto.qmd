@@ -722,11 +722,10 @@ l1 <- c("log_Height" = "Plant height", "SLA" = "SLA", "log_LDMC" = "LDMC", "log_
 
 #create labels for each panel
 panel_labels <- expand.grid(
-  trait = c("log_Height", "SLA", "log_LDMC", "log_LA"),
+  trait = c("log_Height","log_LA", "log_LDMC","SLA"),
   model = c("C5 entire pool", "C2 site pool"))
 # a-h in reading order (row by row)
 panel_labels$label <- letters[1:8]
-panel_labels$label <- paste0(panel_labels$label, ")")
 
 SES_elevation_ridges <- ggplot(models_comb, aes(x = SES, y = elevation)) +
   geom_density_ridges(aes(fill = model), alpha = 0.5) +
@@ -758,7 +757,7 @@ SES_elevation_ridges <- ggplot(models_comb, aes(x = SES, y = elevation)) +
   aes(label = label),
   x = -Inf, y = Inf,
   hjust = -0.3, vjust = 1.5,
-  size = 5, fontface = "bold",
+  size = 4, fontface = "bold",
   inherit.aes = FALSE)
   
 
