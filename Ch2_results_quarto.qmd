@@ -634,15 +634,15 @@ No trait showed a shift from divergence to convergence with elevation as predict
 
 Plant height and LDMC showed a shift from functional convergence to divergence with elevation in the regional site shuffle model (@fig-SES-elevation-ridges a,c). However, this shift was not detected by the local species shuffle model (@fig-SES-elevation-ridges e,g). Therefore, we deduce that the functional diversity of plant height and LDMC is no different from random at the high site. The CWM of plant height decreased with elevation, indicating a filtering effect toward taller plants at the low elevation (@fig-RaoQ-CWM-ridges a). The CWM of LDMC showed a hump-shaped relationship with elevation, indicating that higher LDMC values are selected for at the low and high elevation site, and lower LDMC values at the mid elevation site (@fig-RaoQ-CWM-ridges c).
 
-SLA showed functional convergence at all elevations in the regional site shuffle model (@fig-SES-elevation-ridges), and no divergence in the local species shuffle model (@fig-SES-elevation-ridges). However, functional convergence was weaker (@fig-SES-elevation-ridges) and functional diversity was higher at the mid elevation site (@fig-RaoQ-CWM-ridges). The direction of the filtering effect was hump-shaped, with higher SLA values selected for at the mid elevation site but lower SLA values at the low and high elevation sites (@fig-RaoQ-CWM-ridges).
+SLA showed functional convergence at all elevations in the regional site shuffle model (@fig-SES-elevation-ridges d), and no divergence in the local species shuffle model (@fig-SES-elevation-ridges h). However, functional convergence was weaker (@fig-SES-elevation-ridges d) and functional diversity was higher at the mid elevation site (@fig-RaoQ-CWM-ridges h). The direction of the filtering effect was hump-shaped, with higher SLA values selected for at the mid elevation site but lower SLA values at the low and high elevation sites (@fig-RaoQ-CWM-ridges d).
 
-Unlike the other traits, the assembly of LA was not affected by elevation, with the diversity of LA being no different from the random expectation at all three sites in both null models (@fig-SES-elevation-ridges). The functional diversity of LA did not change with elevation (@fig-RaoQ-CWM-ridges), although the CWM of LA was higher at the mid site than at the low and high elevation sites (@fig-RaoQ-CWM-ridges).
+Unlike the other traits, the assembly of LA was not affected by elevation, with the diversity of LA being no different from the random expectation at all three sites in both null models (@fig-SES-elevation-ridges b,f). The functional diversity of LA did not change with elevation (@fig-RaoQ-CWM-ridges f), although the CWM of LA was higher at the mid site than at the low and high elevation sites (@fig-RaoQ-CWM-ridges b).
 
 ```{r}
 #| message: false
 #| echo: false
 #| label: fig-SES-elevation-ridges
-#| fig-cap: "Distributions of standard effect sizes (SES) of Rao's quadratic entropy (RaoQ) from the regional site shuffle and  local species shuffle null models calculated using plant height, SLA, LDMC and leaf area along the elevation gradient. SES for plant height, LDMC, and leaf area was calculated using natural log-transformed trait values. Points with error bars show the mean SES and confidence interval. Filled points show significant and meaningful deviations of SES from zero: where SES is significantly less than zero in the regional site shuffle model (indicating trait convergence and filtering), or significantly larger than zero in the local species shuffle model (indicating trait divergence and limiting similarity). Empty points indicate that the mean SES that is not significantly different from zero, or that it cannot be interpreted as evidence for convergence or divergence in that specific null model (SES > 0 in the regional site shuffle model, and SES < 0 in the local species shuffle model)."
+#| fig-cap: "Distributions of standard effect sizes (SES) of Rao's quadratic entropy (RaoQ) from the regional site shuffle and  local species shuffle null models calculated using plant height, specific leaf area (SLA), leaf dry matter content (LDMC) and leaf area (LA) along the elevation gradient. SES for plant height, LDMC, and LA was calculated using natural log-transformed trait values. Points with error bars show the mean SES and confidence interval. Filled points show significant and meaningful deviations of SES from zero: where SES is significantly less than zero in the regional site shuffle model (indicating trait convergence and filtering), or significantly larger than zero in the local species shuffle model (indicating trait divergence and limiting similarity). Empty points indicate that the mean SES is not significantly different from zero, or that it cannot be interpreted as evidence for limiting similarity or environmental filtering in that specific null model (SES > 0 in the regional site shuffle model, and SES < 0 in the local species shuffle model)."
 #| warning: false
 #| fig-width: 6.5
 #| fig-height: 7
@@ -738,17 +738,19 @@ SES_elevation_ridges <- ggplot(models_comb, aes(x = SES, y = elevation)) +
     aes(x = emmean, y = as.numeric(elevation), shape = transparency),
     size = 2, inherit.aes = FALSE) +
   geom_errorbarh(
-    data = letters_comb, linewidth = 0.7,
+    data = letters_comb,
     aes(xmin = lower_ci,
         xmax = upper_ci,
         y = as.numeric(elevation)),
     height = 0.08,
     linewidth = 1, inherit.aes = FALSE)+
-  scale_shape_manual(values = c("background" = 1,"focus" = 16))+
+  scale_shape_manual(values = c("background" = 1,"focus" = 16), 
+                     labels = c("background" = "Not significant or meaningful", "focus" = "Significant and meaningful"), 
+                     name = "Deviation of mean SES from zero")+
   #scale_color_manual(values = c("no" ="black","significant" = "red")) +
-  scale_fill_manual(values = c("C5 entire pool" = "darkorange", "C2 site pool" = "darkcyan")) +
+  scale_fill_manual(values = c("C5 entire pool" = "darkorange", "C2 site pool" = "darkcyan"), guide = "none") +
   theme_bw() +
-  theme(legend.position = "none", axis.title = element_text(size = 14), 
+  theme(legend.position = "bottom", axis.title = element_text(size = 14), 
         axis.text = element_text(size = 12), strip.text = element_text(size = 14), strip.text.y.right = element_text(angle = 0, hjust = 0),
         strip.background = element_blank(),
         strip.placement = "outside", panel.grid = element_blank()) +
@@ -758,7 +760,13 @@ SES_elevation_ridges <- ggplot(models_comb, aes(x = SES, y = elevation)) +
   x = -Inf, y = Inf,
   hjust = -0.3, vjust = 1.5,
   size = 4, fontface = "bold",
-  inherit.aes = FALSE)
+  inherit.aes = FALSE) +
+  guides( #make the legend go over two lines
+  fill  = "none",
+  shape = guide_legend(
+    title.position = "top",
+    nrow = 2,
+    byrow = TRUE))
   
 
 SES_elevation_ridges
