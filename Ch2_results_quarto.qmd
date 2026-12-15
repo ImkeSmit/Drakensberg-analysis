@@ -1336,7 +1336,7 @@ ggsave(plot = weather_comb, path = "Figures", filename = "sites_weather.png", he
 #| fig-width: 6.5
 #| fig-height: 8
 #| label: fig-env-heterogeneity
-#| fig-cap: Scatterplot showing how micro-environmental variables vary with distance in the sampling grids. The filled symbols show the maximum difference in a micro-environmental variable between cells at increasing distances from each other. The empty symbols show the mean difference in a micro-environmental variable between cells at increasing distances from each other. Differences are absolute values. Mean and maximum differences were calculated across all grids in all sites. 
+#| fig-cap: Scatterplots showing how micro-environmental variables vary with distance in the sampling grids. The filled symbols show the maximum difference in a micro-environmental variable between cells at increasing distances from each other. The empty symbols show the mean difference in a micro-environmental variable between cells at increasing distances from each other. Differences are absolute values. Mean and maximum differences were calculated across all grids in all sites. 
 
 #import ses, get the cells we have SES for
 SES_Cell_IDs <- read.csv("All_data/comm_assembly_results/SES_RQ_weighted_cells_C5_poolsite.csv", row.names = 1) |> 
@@ -1472,7 +1472,7 @@ diff_summary |>
 #| echo: false
 #| results: false
 #| label: fig-env-cv
-#| fig-cap: The coefficient of variation of micro-environmental variables across the grids at the low, mid and high site.
+#| fig-cap: The coefficient of variation (CV) of micro-environmental variables across the grids at the low, mid and high site.
 
 CV_variables <- env2 |> 
   group_by(site) |> 
@@ -1506,7 +1506,7 @@ cv_bar <- ggplot(CV_variables) +
 
 ```{r}
 #| label: tbl-ele-model-results
-#| tbl-cap: Model results from linear mixed effect models models testing the SDH. Tests were performed with SES calculated from the local site shuffle and local species shuffle model for each trait. The F ratio and p value test the hypothesis that there is no difference between the mean SES of the low, mid and high elevation. The marginal $R^2$ is the variation explained by elevation, excluding the variation explained by the random effect, grid. 
+#| tbl-cap: Model results from linear mixed effect models models testing the stress-dominance hypothesis (SDH). Tests were performed with standard effect sizes (SES) calculated from the local site shuffle and local species shuffle model for each trait. The F ratio and p value test the hypothesis that there is no difference between the mean SES of the low, mid and high elevation. The marginal $R^2$ is the variation explained by elevation, excluding the variation explained by the random effect, grid. 
 #| message: false
 #| echo: false
 
@@ -1542,7 +1542,7 @@ ele_results_table <- ele_model_results |>
                     trait = "Trait", 
                     F_value = "F value", 
                     p_value = "p value", 
-                    marginal_R_squared = "marginal R\u00B2") |> 
+                    marginal_R_squared = "Marginal R\u00B2") |> 
   align(j = 1:5, align = "center", part = "all") |>
   fontsize(size = 12, part = "all") |> 
   theme_vanilla() |> 
@@ -1557,7 +1557,7 @@ ele_results_table
 
 ```{r}
 #| label: tbl-ele-RaoQ-CWM-results
-#| tbl-cap: Model results from linear mixed effect models testing whether the RaoQ and CWM of traits vary with elevation. The F value and p value test the hypothesis that there is no difference between the mean of cell-level CWM or RaoQ of the low, mid and high elevation. The marginal $R^2$ is the variation explained by elevation, excluding the variation explained by the random effect, grid. 
+#| tbl-cap: Model results from linear mixed effect models testing whether the Rao's quadratic entropy (RaoQ) and community weighted mean (CWM) of traits vary with elevation. The F value and p value test the hypothesis that there is no difference between the mean of cell-level CWM or RaoQ of the low, mid and high elevation. The marginal $R^2$ is the variation explained by elevation, excluding the variation explained by the random effect, grid. 
 #| message: false
 #| echo: false
 
@@ -1586,7 +1586,7 @@ RaoQ_results_table <- RaoQ_model_results |>
                     trait = "Trait", 
                     F_value = "F value", 
                     p_value = "p value", 
-                    marginal_R_squared = "marginal R\u00B2") |> 
+                    marginal_R_squared = "Marginal R\u00B2") |> 
   align(j = 1:5, align = "center", part = "all") |>
   fontsize(size = 12, part = "all") |> 
   theme_vanilla() |> 
@@ -1600,7 +1600,7 @@ RaoQ_results_table
 
 ```{r}
 #| label: tbl-R2-microenv
-#| tbl-cap: Marginal and conditional $R^2$ values of models testing whether SES is related to micro-environmental conditions. Models were built for each site and each trait using the local site shuffle and local species shuffle models.
+#| tbl-cap: Marginal and conditional $R^2$ values of models testing whether standsrd effect sizes (SES) is related to micro-environmental conditions. Models were built for each site and each trait using the local site shuffle and local species shuffle models.
 #| message: false
 #| echo: false
 
