@@ -1160,7 +1160,8 @@ C2_R2_table_long <- C2_R2_table |>
 microenv_dat_all <- C2_R2_table_long |> 
   bind_rows(C5_R2_table_long) |> 
   right_join(allsites_microenv, by = c("trait", "site", "null_model")) |> 
-  mutate(site = factor(site, levels = c("high", "mid", "low")))
+  mutate(site = factor(site, levels = c("high", "mid", "low")), 
+         trait = factor(trait, levels = c("Height_cm", "Leaf_area_mm2","LDMC", "SLA")))
 
 #create panel labels
 panel_labels <- expand.grid(
