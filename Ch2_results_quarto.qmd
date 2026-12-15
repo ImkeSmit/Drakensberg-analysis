@@ -995,7 +995,7 @@ RQ_cwm_comb_figure <- combo_long |>
         axis.text = element_text(size = 12), strip.text = element_text(size = 14), 
         strip.background = element_blank(),
         strip.placement = "outside", panel.grid = element_blank(), 
-        strip.text.y.right = element_text(angle = 0)) +
+        strip.text.y.right = element_text(angle = 0, hjust = 0)) +
   geom_text(
   data = panel_labels,
   aes(label = label),
